@@ -1,7 +1,7 @@
 #!/bin/bash
 # Laptop-side watcher: on a board reboot (uptime decreases), wait for boot and launch the idempotent board-side autoresume.
 export MSYS_NO_PATHCONV=1
-ADB="/c/Users/mohit/AppData/Local/Arduino15/packages/arduino/tools/adb/32.0.0/adb.exe"
+ADB="${ADB:-adb}"
 last=0
 while true; do
   if "$ADB" shell 'test -f ~/ros/gconfirm.done' 2>/dev/null; then echo "DONE $(date)"; exit 0; fi

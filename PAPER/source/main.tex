@@ -1,4 +1,4 @@
-\documentclass[acmsmall,screen]{acmart}
+\documentclass[acmsmall,screen,nonacm]{acmart}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{makecell}
@@ -8,8 +8,6 @@
 \usepackage[noend]{algpseudocode}
 
 \setcopyright{none}
-\acmJournal{TECS}
-\acmYear{2026}
 \settopmatter{printacmref=false}
 \renewcommand{\shortauthors}{}
 \authorsaddresses{}
@@ -27,10 +25,10 @@
 
 \title{Deadline Miss Early Detection for DAG Tasks with Cross-Frame State and Window Guarantees Under Intervention}
 
-\author{Kritik Kholia, Mohit Kumar, Ayush Kumar Pal, and Dr. Swagatika Sahoo}
+\author{Kritik Kholia, Mohit Kumar, Ayush Kumar Pal, and Swagatika Sahoo}
 
 \begin{abstract}
-Autonomous systems process sensor data through directed acyclic graphs (DAGs) of tasks, and each task chain must finish before its deadline. When a miss can be predicted early, the system can reduce the work for that frame or switch to a lighter fallback. Existing early-warning methods estimate the chance that the remaining tasks will finish on time, using each task's execution-time distribution. We show that a score based only on the current frame's elapsed time is the same for every frame at release, just when the system can most cheaply reduce the work. On embedded boards, the missing information is contention from other software, which can persist across frames. We add a state that tracks this cross-frame contention to probabilistic laxity, then place a score-independent guarantee layer above the predictor. This layer limits the long-run rate of unwarned deadline misses and the number of such misses in every window of $K$ frames, while forcing as few warnings as possible. With a lighter fallback mode, it also gives an exact bound on all late frames in each window and shows how that bound changes when the fallback is late. These guarantees continue to hold when the system acts on warnings. We also identify and fix intervention latch-up: a monitor can keep issuing warnings if its actions hide the evidence that contention has ended. Pre-registered tests on two embedded boards with a live ROS~2 LiDAR pipeline, an exhaustive theorem check and a replay of 48,000 logged release decisions confirmed the guarantees. A pre-registered replication on seven new seeds and a fallback stress test confirmed them again; across all ten UNO~Q seeds, none of 2{,}544 level-2 frames was late. The results also limit what we can claim. The predictor did not rank frames better than logistic regression. The replication did not show that the monitor reliably reduces misses at light load. On the Raspberry Pi~5 at a 6\,ms deadline, the fallback itself was sometimes late, so only the exact form of the window bound applies.
+Autonomous systems process sensor data through directed acyclic graphs (DAGs) of tasks, and each task chain must finish before its deadline. When a miss can be predicted early, the system can reduce the work for that frame or switch to a lighter fallback. Existing early-warning methods estimate the chance that the remaining tasks will finish on time, using each task's execution-time distribution. We show that a score based only on the current frame's elapsed time is the same for every frame at release, just when the system can most cheaply reduce the work. On embedded boards, the missing information is contention from other software, which can persist across frames. We add a state that tracks this cross-frame contention to probabilistic laxity, then place a score-independent guarantee layer above the predictor. This layer limits the long-run rate of unwarned deadline misses and the number of such misses in every window of $K$ frames, and every warning it forces is necessary for that bound. With a lighter fallback mode, it also gives an exact bound on all late frames in each window and shows how that bound changes when the fallback is late. These guarantees continue to hold when the system acts on warnings. We also identify and fix intervention latch-up: a monitor can keep issuing warnings if its actions hide the evidence that contention has ended. In pre-registered tests on two embedded boards with a live ROS~2 LiDAR pipeline, no guarantee was violated; an exhaustive check for small parameters found no counterexample to the theorems, and a replay of 48,000 logged release decisions matched the rules. A pre-registered replication on seven new seeds and a fallback stress test gave the same result; across all ten UNO~Q seeds, none of 2{,}544 fallback (level-2) frames was late. The results also limit what we can claim. The predictor did not rank frames better than logistic regression. The replication did not show that the monitor reliably reduces misses at light load. On the Raspberry Pi~5 the fallback itself was sometimes late (5.9\% of fallback frames at 6\,ms, 2 of 243 at 10\,ms), so there only the exact form of the window bound applies.
 \end{abstract}
 
 \begin{CCSXML}
@@ -64,12 +62,12 @@ We propose a two-layer method. The \emph{prediction layer} uses the plaxity meas
 The paper makes these contributions:
 \begin{itemize}
 \item We prove that any early-detection score based only on elapsed time cannot distinguish frames at release, regardless of the execution-time distributions or thresholds. We then add cross-frame state to provide information before a frame begins (Sections~\ref{sec:blind} and~\ref{sec:kp}).
-\item We build a predictor-independent guarantee layer: a long-run bound on unwarned misses; a lag-correct $(m,K)$ window bound with a proof that it forces the fewest possible warnings; and a bound on all late frames that accounts for late level-2 fallback frames (Sections~\ref{sec:aci}--\ref{sec:all}).
+\item We build a predictor-independent guarantee layer: a long-run bound on unwarned misses; a lag-correct $(m,K)$ window bound with a proof that every warning it forces is necessary; and a bound on all late frames that accounts for late level-2 fallback frames (Sections~\ref{sec:aci}--\ref{sec:all}).
 \item We identify intervention latch-up and add a state update that accounts for the operating mode. We also show why each monitor component is needed and compare the combined guarantees with bounded-miss scheduling, $(m,k)$-firm scheduling, adaptive conformal inference and weakly-hard monitoring (Sections~\ref{sec:latch} and~\ref{sec:position}).
-\item We evaluate the method in pre-registered experiments on two embedded boards with a live ROS~2 pipeline. We also check the theorems exhaustively, replay the implementation decisions, and report failed tests and unsupported assumptions as well as successful results (Section~\ref{sec:eval}).
+\item We evaluate the method in pre-registered experiments on two embedded boards with a live ROS~2 pipeline (the open-loop study also includes a laptop). We also check the theorems exhaustively for small parameters, replay the implementation decisions, and report failed tests and unsupported assumptions as well as successful results (Section~\ref{sec:eval}).
 \end{itemize}
 
-\paragraph{Scope of the claims} We do not claim that our predictor is more accurate: logistic regression using the same features ranks frames just as well (Section~\ref{sec:eval-open}). Nor do we claim that the fallback is always on time. It was late on one board at one deadline, so only the exact form of the window bound applies in that setting (Section~\ref{sec:eval-fb}). Table~\ref{tab:claims} lists each claim, its premise and its status.
+\paragraph{Scope of the claims} We do not claim that our predictor is more accurate: logistic regression using the same features ranks frames just as well (Section~\ref{sec:eval-open}). Nor do we claim that the fallback is always on time. It was late on the Raspberry Pi~5 at both tested deadlines (6 and 10\,ms), so only the exact and budgeted forms of the window bound apply there (Section~\ref{sec:eval-fb}). Table~\ref{tab:claims} lists each claim, its premise and its status.
 
 Section~\ref{sec:model} describes the system. Section~\ref{sec:problem} explains the problem, the monitor requirements and how this work relates to existing methods. Section~\ref{sec:method} presents our method, and Section~\ref{sec:eval} reports the results. Section~\ref{sec:related} reviews related work. Section~\ref{sec:concl} concludes and outlines future work.
 
@@ -129,7 +127,7 @@ Our main workload is a LiDAR perception DAG that processes nuScenes scans~\cite{
       label={[font=\scriptsize, text=orange!60!black]below:actionable checkpoints: degrade to level 1 or level 2}] {};
 \end{scope}
 \node[draw=black!50, fill=black!4, rounded corners=1.5pt, align=center, below=9mm of n4, font=\scriptsize] (cont)
-      {contention $K_t$ from other software\\(shared, persistent across frames)};
+      {contention $I_t$ from other software\\(shared, persistent across frames)};
 \node[draw=blue!60!black, rounded corners=1.5pt, align=left, right=7mm of n5, font=\scriptsize] (mon)
       {monitor\\prediction layer: $z_t$, $s_{t,k}$\\guarantee layer: $\theta_t$, $c_t$};
 \draw[-{Stealth[length=1.8mm]}, dashed, black!50] (cont) -- (n4);
@@ -145,7 +143,7 @@ As in~\cite{toba2024,toba2026}, we treat each node's execution time as a random 
 
 \subsection{Monitor, Actions and Fallback Modes}
 
-The monitor checks each frame at four points (Fig.~\ref{fig:sys}): release (cp0), the start of N2 (cp1), the start of the fork (cp2), and the start of N5 (cp3). An alarm at cp0 or cp1 is \emph{actionable}: the system can still reduce the work. \emph{Level~1} keeps every second scan point; \emph{level~2} keeps every eighth. Both reduce the work in N2--N5. A frame is \emph{warned} if it is degraded at release or triggers an alarm at cp0 or cp1. An \emph{unwarned deadline miss} is a late frame that received no warning. The monitor learns whether frame $t$ was late when that frame finishes. Until then, the frame is \emph{running}. The feedback lag $L$ is the maximum number of later releases that can occur before the outcome is known.
+The monitor checks each frame at four points (Fig.~\ref{fig:sys}): release (cp0), the start of N2 (cp1), the start of the fork (cp2), and the start of N5 (cp3). An alarm at cp0 or cp1 is \emph{actionable}: the system can still reduce the work. \emph{Level~1} keeps every second scan point; \emph{level~2} keeps every eighth. Both reduce the work in N2--N5. A frame is \emph{warned} if it is degraded at release or triggers an alarm at cp0 or cp1. An \emph{unwarned deadline miss} is a late frame that received no warning. The monitor learns whether frame $t$ was late when that frame finishes. Until then, the frame is \emph{running}. The feedback lag $L\ge1$ is the smallest integer such that the outcome of frame $t$ is always known by the release of frame $t+L$; a frame can therefore still be running at no more than $L-1$ later releases.
 
 % =====================================================================================================================================
 \section{Problem Model}\label{sec:problem}
@@ -158,8 +156,8 @@ At checkpoint $k$ and elapsed time $e$, plaxity~\cite{toba2024,toba2026} is $\pi
 
 \begin{theorem}[Release-time blindness]\label{thm:blind}
 Let $s_{t,k}=g_k(E_{t,k})$ for fixed functions $g_k$; this includes plaxity with any distributions, fork rule and thresholds. Then
-(i) at release, $s_{t,0}=g_0(0)$ for every frame, its AUROC for $Y_t$ is exactly $1/2$, and every threshold raises an alarm on all frames
-or on none; (ii) if $g_k$ is monotone, the ROC curve of $s_{t,k}$ is dominated by that of $E_{t,k}$ itself.
+(i) at release, $s_{t,0}=g_0(0)$ for every frame, its area under the ROC curve (AUROC) for $Y_t$ is exactly $1/2$ when both late and on-time frames occur, and every threshold raises an alarm on all frames
+or on none; (ii) if $g_k$ is monotone, the ROC curve of $s_{t,k}$, oriented so that larger means more likely late, is dominated by that of $E_{t,k}$ itself.
 \end{theorem}
 \begin{proof}
 (i) Since $E_{t,0}=0$ for every frame, all frames get the same score. Every late/on-time pair is tied, and a threshold on a constant score alarms on either every frame or none. (ii) A strictly monotone change to a score leaves its ROC curve unchanged. A non-strictly monotone change can merge scores into ties, replacing parts of the curve with straight chords.
@@ -167,11 +165,11 @@ or on none; (ii) if $g_k$ is monotone, the ROC curve of $s_{t,k}$ is dominated b
 
 \begin{proposition}[Information limit]\label{prop:limit}
 Among $\mathcal I_{t,k}$-measurable scores, $p^\star_{t,k}=\Pr[Y_t=1\mid\mathcal I_{t,k}]$ has the highest ROC curve, and enlarging
-$\mathcal I_{t,k}$ cannot lower it. If $\log C_t=S_t+\varepsilon_t$ with a state $S_t$ known at release and independent Gaussian noise
-$\varepsilon_t$, the best release-time AUROC depends only on $R^2=\mathrm{Var}(S_t)/\mathrm{Var}(\log C_t)$ and on the miss rate.
+$\mathcal I_{t,k}$ cannot lower it. If $\log C_t=S_t+\varepsilon_t$, where $S_t$ is known at release and $S_t$ and $\varepsilon_t$ are independent Gaussians, the best
+release-time AUROC is a function only of $R^2=\mathrm{Var}(S_t)/\mathrm{Var}(\log C_t)$ and of $\Pr[Y_t=1]$.
 \end{proposition}
 \begin{proof}
-The Neyman--Pearson lemma says that, at any false-positive rate, the strongest test thresholds the likelihood ratio. That ratio is a monotone function of $p^\star_{t,k}$. Also, any score based on $\mathcal I'$ is available when the monitor has the larger information set $\mathcal I$, if $\mathcal I'\subseteq\mathcal I$. In the Gaussian case, $p^\star_{t,0}$ increases monotonically with $S_t$.
+The Neyman--Pearson lemma says that, at any false-positive rate, the strongest test thresholds the likelihood ratio. That ratio is a monotone function of $p^\star_{t,k}$. Also, any score based on $\mathcal I'$ is available when the monitor has the larger information set $\mathcal I$, if $\mathcal I'\subseteq\mathcal I$. In the Gaussian case, $p^\star_{t,0}$ increases monotonically with $S_t$, so thresholding $S_t$ is optimal; since $(S_t,\log C_t)$ is bivariate normal with correlation $\sqrt{R^2}$, the resulting ROC curve depends only on $R^2$ and on the threshold $\log D$, which is fixed by $\Pr[Y_t=1]$.
 \end{proof}
 
 Theorem~\ref{thm:blind} shows that changing the execution-time distributions cannot make a per-frame detector distinguish frames at release. To detect risk at that point, a method needs information from before the frame starts. Proposition~\ref{prop:limit} describes the best a method can do with that information.
@@ -190,7 +188,7 @@ When no WCET analysis is available, a monitor that triggers degradation should m
 
 \subsection{What Existing Mechanisms Provide, and What They Do Not}\label{sec:position}
 
-Prior work provides some of the pieces used by our method. Here we explain what those methods provide, what we use, and what we add. Table~\ref{tab:compare} summarizes the comparison, following~\cite{toba2026}.
+Prior work provides some of the pieces used by our method. Here we explain what those methods provide, what we use, and what we add. Table~\ref{tab:compare} summarizes the comparison.
 
 \begin{table}[t]
 \caption{How the proposed method compares with related work. \checkmark: provided; $\circ$: provided only with the stated extra assumption; --: not provided or outside the work's scope.}
@@ -204,7 +202,7 @@ Yano and Azumi, IEEE Access 2023~\cite{yano2023access} & \checkmark & -- & -- & 
 Toba and Azumi, ECRTS 2024~\cite{toba2024}; Toba et al., TECS 2026~\cite{toba2026} & \checkmark & -- & -- & -- & -- & -- & -- \\
 Bernat and Cayssials, RTSS 2001 (Bi-Modal Scheduler)~\cite{bernat2001bms} & -- & -- & $\circ^b$ & $\circ^c$ & -- & $\circ^b$ & -- \\
 Hamdaoui and Ramanathan, TC 1995 ($(m,k)$-firm)~\cite{hamdaoui1995} & -- & -- & $\circ^b$ & $\circ^c$ & -- & -- & -- \\
-Gibbs and Cand\`es, NeurIPS 2021 (ACI)~\cite{gibbs2021} & -- & -- & -- & \checkmark & $\circ^d$ & -- & \checkmark \\
+Gibbs and Cand\`es, NeurIPS 2021 (ACI)~\cite{gibbs2021} & -- & -- & -- & -- & $\circ^d$ & -- & \checkmark \\
 Peeck et al., DATE 2021~\cite{peeck2021} & \checkmark$^e$ & -- & $\circ^f$ & -- & -- & $\circ^g$ & -- \\
 Wu et al., RV 2020~\cite{wu2020rv} & -- & -- & $\circ^h$ & -- & -- & -- & -- \\
 Jiang et al., RTSS 2020 (Pythia-MCS)~\cite{jiang2020pythia} & \checkmark & $\circ^i$ & -- & -- & -- & -- & -- \\
@@ -235,7 +233,7 @@ $^j$ Exact form without assumption; plain form only when the fallback is on time
 \paragraph{What the proposed method adds} Our contribution is how these pieces work together:
 \begin{enumerate}
 \item Every guarantee follows from a counter or threshold update. The proofs need no timing model and no assumptions about the predictor, so a learned predictor can be used with a hard window guarantee.
-\item Running frames are counted correctly despite feedback lag, and we prove that the rule cannot force fewer warnings.
+\item Running frames are counted correctly despite feedback lag, and we prove that every warning the rule forces is necessary.
 \item The guarantees remain valid when the monitor intervenes. We also identify and fix latch-up, the practical failure caused by intervention.
 \item The exact window bound on all late frames needs no timing assumption. It makes fallback timing explicit and measurable.
 \item Cross-frame state can warn at release, when per-frame detection cannot distinguish frames.
@@ -246,7 +244,7 @@ The proofs are short. The next proposition shows why each component is needed.
 Consider the proposed method with one component removed.
 \begin{enumerate}
 \item Without cross-frame state, the release decision is the same for every frame (Theorem~\ref{thm:blind}).
-\item With the adaptive threshold but no window rule, scores identically 0 and every frame late, the first
+\item With the adaptive threshold but no window rule, scores identically 0 and every frame late, at least the first
 $\lfloor\theta_1/(\gamma(1-\alpha))\rfloor$ frames are unwarned misses, so no $(m,K)$ bound holds for $K\le\theta_1/(\gamma(1-\alpha))$
 although Theorem~\ref{thm:aci} holds.
 \item If the window counter ignores running frames, the worst number of unwarned misses in a window is exactly $\min(m+L-1,K)$.
@@ -261,7 +259,7 @@ risen above the stale score $s$, which takes $(s-\theta_t)/(\gamma\alpha)$ frame
 (1) is Theorem~\ref{thm:blind}. (2) With scores 0, frame $t$ is warned only if $\theta_t<0$, and each fed-back unwarned miss lowers
 $\theta$ by $\gamma(1-\alpha)$. (3) At the release of $t$ the frames $t-L+1,\dots,t-1$ may be running and are not counted; with $m-1$
 known unwarned misses in the window, $t$ is released unwarned, and an adversary makes the $L-1$ running frames and $t$ late, which gives
-$m+L-1$. The upper bound follows from the argument of Theorem~\ref{thm:wu} with $L-1$ uncounted frames. (4) Nothing constrains the
+$m+L-1$. For the upper bound, let $f$ be the last unwarned miss in a window. All unwarned misses before $f$ in the window, except the at most $L-1$ frames still running at $f$'s release, are counted in $c_f<m$; so the window holds at most $(m-1)+(L-1)+1$ unwarned misses, and trivially at most $K$. (4) Nothing constrains the
 latency of a warned frame. (5) The release prior is a function of undegraded outcomes only; when none arrive it is constant, and a
 degraded frame is warned, so $e_t=0$ and $\theta$ rises by $\gamma\alpha$ per frame.
 \end{proof}
@@ -273,7 +271,7 @@ This section explains the predictor (Section~\ref{sec:kp}), the three guarantees
 
 \subsection{Cross-Frame State: Kalman Plaxity}\label{sec:kp}
 
-Our predictor keeps plaxity's score, checkpoints and convolution~\cite{toba2024,toba2026}, and adds a state for contention. Let $z_t$ be the log-scale contention state. At the release of frame $t$, its prior mean is an exponentially weighted average of $\log(C_j/\bar C)$ across completed frames $j<t$, where $\bar C$ is the median latency during calibration. As each node $i$ finishes, its duration relative to its calibration median gives a scalar Gaussian observation of $z_t$. We estimate the remaining time as $e^{z_t}$ times the convolution of the state-normalized node durations, represented by 64 quantiles. The resulting score is $s_{t,k}=\Pr[E_{t,k}+R_k>D\mid z_t]$. We call this predictor Kalman plaxity (KP). A second version, KPF, also forms a prior from CPU and memory counters collected by a background sampler. It combines the two priors online, weighting each by its recent squared prediction error. The predictor runs inside the ROS~2 process and is implemented in C++.
+Our predictor keeps plaxity's score, checkpoints and convolution~\cite{toba2024,toba2026}, and adds a state for contention. Let $z_t$ be the log-scale contention state. At the release of frame $t$, its prior mean is an exponentially weighted average of $\log(C_j/\bar C)$ across completed frames $j<t$, where $\bar C$ is the median latency during calibration. As each node $i$ finishes, its duration relative to its calibration median gives a scalar Gaussian observation of $z_t$. We estimate the remaining time as $e^{z_t}$ times the convolution of the state-normalized node durations, represented by 64 quantiles. The resulting score is $s_{t,k}=\Pr[E_{t,k}+R_k>D\mid z_t]$. We call this predictor Kalman plaxity (KP). A second version, KPF (KP with platform counters), also forms a prior from CPU and memory counters collected by a background sampler. It combines the two priors online, weighting each by its recent squared prediction error. The predictor runs inside the ROS~2 process and is implemented in C++.
 
 \subsection{Long-Run Guarantee on Unwarned Deadline Misses}\label{sec:aci}
 
@@ -287,7 +285,7 @@ For any scores in $[0,1]$ and any sequence of response times, including sequence
 \begin{proof}
 If $\theta_t<0$, every score is above the threshold, so $e_t=0$. The threshold can therefore drop only after an unwarned miss released when $\theta\ge0$. After that, at most $L+1$ updates can lower it, each by at most $\gamma$. Thus $\theta_t\ge-(L+1)\gamma$ for every $t$. Summing the update gives $\sum_{u\le T-L}(e_u-\alpha)=(\theta_1-\theta_{T+1})/\gamma\le(\theta_1+(L+1)\gamma)/\gamma$. The final $L$ terms add at most $L$.
 \end{proof}
-This proof assumes neither exchangeability nor stationarity, so it applies to each sequence. The monitor defines $e_t$ only for unwarned frames, which run without modification. Its actions therefore do not change this measurement. The bound is one-sided, on the safety-relevant quantity.
+The implementation applies each frame's update when its outcome arrives rather than at a fixed lag. The argument is unchanged: each frame contributes exactly one update, and when $\theta$ first falls below zero at most $L$ unwarned frames released while $\theta\ge0$ can still have an update pending, so the lower bound $-(L+1)\gamma$ still holds. This proof assumes neither exchangeability nor stationarity, so it applies to each sequence. The monitor defines $e_t$ only for unwarned frames, which run without modification. Its actions therefore do not change this measurement. The bound is one-sided, on the safety-relevant quantity.
 
 \subsection{Window Guarantee on Unwarned Deadline Misses}\label{sec:wu}
 
@@ -305,14 +303,14 @@ Assume a window contains $m+1$ unwarned misses, and call the last one $f$. Becau
 \end{proof}
 
 \begin{proposition}[Minimality]\label{prop:min}
-Any causal policy that guarantees $(m,K)$ on unwarned misses for every response-time sequence must warn every frame that rule \Wu{}
-forces.
+Any causal policy that guarantees $(m,K)$ on unwarned misses for every response-time sequence must warn frame $t$ whenever $c^u_t\ge m$,
+where $c^u_t$ is computed on that policy's own history of warnings and outcomes.
 \end{proposition}
 \begin{proof}
 If $c^u_t\ge m$, an adversary can choose outcomes consistent with what the monitor has seen so that every counted running frame and frame $t$ are late. If the monitor does not warn frame $t$, the window $[t-K+1,t]$ then has $m+1$ unwarned misses.
 \end{proof}
 
-Minimality means the monitor cannot omit any warning forced by the rule; it does not say how many warnings the rule will force. The next theorem bounds that cost using the unwarned-miss count controlled by the long-run layer. This connects the two parts of the guarantee.
+Minimality means the monitor cannot omit any warning forced by the rule; it does not say how many warnings the rule will force, nor that a policy warning differently earlier could not face fewer forced warnings later. The next theorem bounds that cost using the unwarned-miss count controlled by the long-run layer. This connects the two parts of the guarantee.
 
 \begin{theorem}[Price of the window rule]\label{thm:cost}
 Over any horizon of $T$ frames, let $F$ be the number of frames forced by rule \Wu, $U$ the number of unwarned deadline misses and $N$
@@ -331,7 +329,7 @@ If the threshold of Section~\ref{sec:aci} runs together with rule \Wu, then for 
 Forced frames are warned, so they cannot add to $U$. Theorem~\ref{thm:aci} therefore still bounds $U$ under the combined policy. Substituting that bound into Theorem~\ref{thm:cost} gives the result.
 \end{proof}
 
-The two layers work together. The long-run layer keeps the unwarned-miss rate near $\alpha$, which limits the fraction of frames forced by the window rule to $(K-1)\alpha/m$, regardless of the predictor or response times. If $m/(K-1)$ is much larger than $\alpha$, the window rule is inexpensive. If it is smaller, the rule may force many warnings, as seen in Section~\ref{sec:eval-disc}. For $L=1$, the bound is close to tight. Exhaustive enumeration (Section~\ref{sec:eval-verify}) found the maximum $mF/U$ to be exactly $K-m$. This occurs in blocks of $m$ consecutive unwarned misses, each forcing warnings on the next $K-m$ releases.
+The two layers work together. The long-run layer keeps the unwarned-miss rate near $\alpha$, which limits the fraction of frames forced by the window rule to $(K-1)\alpha/m$, regardless of the predictor or response times. If $m/(K-1)$ is much larger than $\alpha$, the window rule is inexpensive. If it is smaller, the rule may force many warnings. For $L=1$, $K\le6$ and horizons up to 13 frames, exhaustive enumeration (Section~\ref{sec:eval-verify}) found the largest $mF/U$ to be $K-m$, attained by blocks of $m$ consecutive unwarned misses, each forcing warnings on the next $K-m$ releases; we conjecture that this holds for all $K$.
 
 \subsection{Window Guarantee on All Late Frames with a Fallback}\label{sec:all}
 
@@ -358,13 +356,13 @@ If at most $r$ level-2 frames are late in any window of $K$ frames, every window
 If level-2 frames are never late (assumption A), every window of $K$ frames contains at most $m$ late frames.
 \end{corollary}
 
-Assumption A depends on the platform, deadline, contention and scheduling setup, not on the monitor. A finite test can estimate the \emph{rate} of late level-2 frames, but it cannot prove that no such frame will ever be late. A deterministic plain bound needs a WCET limit or a reservation for level~2. We therefore report three levels of evidence: Theorem~\ref{thm:all} holds without a timing assumption; Corollary~\ref{cor:r} uses a measured value of $r$; and Corollary~\ref{cor:A} applies only where no level-2 frame was late in the tests, with a confidence bound on the late rate. The minimality result also applies, as in Proposition~\ref{prop:min}.
+Assumption A depends on the platform, deadline, contention and scheduling setup, not on the monitor. A finite test can estimate the \emph{rate} of late level-2 frames, but it cannot prove that no such frame will ever be late. A deterministic plain bound needs a WCET limit or a reservation for level~2. We therefore report three levels of evidence: Theorem~\ref{thm:all} holds without a timing assumption; Corollary~\ref{cor:r} uses a measured value of $r$; and Corollary~\ref{cor:A} applies only where no level-2 frame was late in the tests, with a confidence bound on the late rate. Under assumption A, the analogue of Proposition~\ref{prop:min} holds for rule \Wl: whenever $c_t\ge m$, running frame $t$ in a mode that can be late lets an adversary place $m+1$ late frames in $[t-K+1,t]$.
 
-If a late frame makes the controller repeat its previous command, Corollary~\ref{cor:A} supplies the premise for the standard weakly-hard stability test~\cite{maggio2020,vreman2021}. For a linear plant with on-time matrix $U$ and hold matrix $H$, the loop is exponentially stable when $\max_w\lVert\prod_{t\in w}M_t\rVert<1$ for every length-$K$ sequence $w\in\{U,H\}^K$ with at most $m$ holds. Under Corollary~\ref{cor:r}, the same test uses $m+r$ holds.
+If a late frame makes the controller repeat its previous command, Corollary~\ref{cor:A} supplies the premise for the standard weakly-hard stability test~\cite{maggio2020,vreman2021}. For a linear plant with closed-loop matrix $A_{\mathrm{on}}$ for an on-time frame and $A_{\mathrm{hold}}$ for a held command, write $M_t\in\{A_{\mathrm{on}},A_{\mathrm{hold}}\}$. A sufficient condition for exponential stability is that, for some induced matrix norm, $\lVert\prod_{t\in w}M_t\rVert<1$ for every length-$K$ sequence $w$ with at most $m$ holds. Under Corollary~\ref{cor:r}, the same test uses $m+r$ holds.
 
 \subsection{Intervention Latch-Up and the Mode-Aware State Update}\label{sec:latch}
 
-The first closed-loop version updated $z_t$ only from frames that ran in normal mode. After the monitor degraded a frame, it no longer learned whether contention had ended. The estimate $z_t$ stayed high, so the next frame was degraded too. In the first closed-loop experiment, the monitor degraded 59--88\% of frames in quiet periods, even though its alarm rate there would have been only 1--3\%. We call this failure \emph{intervention latch-up}: the monitor's actions hide the evidence it needs to stop warning. This is a timing-monitor example of feedback effects studied in conformal prediction~\cite{fannjiang2022}. We fix it with a \emph{mode-aware} update. Level-1 frames also update $z_t$, scaled by the typical level-1 latency measured during a short calibration run with random degradation. Level-2 frames do not update the state because the window rule, not the state, selects them. The guarantees still hold: two depend only on unwarned frames (Theorems~\ref{thm:aci} and~\ref{thm:wu}), and the third depends only on lateness (Theorem~\ref{thm:all}).
+The first closed-loop version updated $z_t$ only from frames that ran in normal mode. After the monitor degraded a frame, it no longer learned whether contention had ended. The estimate $z_t$ stayed high, so the next frame was degraded too. In our closed-loop tests, this original monitor degraded 30\% of quiet-period frames on the Raspberry Pi~5 (Table~\ref{tab:latch}) and 63--100\% on the UNO~Q (Section~\ref{sec:eval-latch}), although contention had ended. We call this failure \emph{intervention latch-up}: the monitor's actions hide the evidence it needs to stop warning. This is a timing-monitor example of feedback effects studied in conformal prediction~\cite{fannjiang2022}. We fix it with a \emph{mode-aware} update. Level-1 frames also update $z_t$, scaled by the typical level-1 latency measured during a short calibration run with random degradation. Level-2 frames do not update the state because the window rule, not the state, selects them. The guarantees still hold: two depend only on unwarned frames (Theorems~\ref{thm:aci} and~\ref{thm:wu}), and the third depends only on lateness (Theorem~\ref{thm:all}).
 
 \subsection{Algorithm}\label{sec:alg}
 
@@ -382,7 +380,7 @@ Algorithm~\ref{alg:mon} gives the deployed per-frame procedure for rule \Wl{} (p
 \State run N1; update $z_t$ in frame from N1's duration
 \If{mode $=$ normal and $s_{t,1}(z_t)>\theta_t-\kappa\max(0,b_t-\alpha W_b)$} degrade the rest of the frame to level 1 \EndIf
 \State run N2--N5, updating $z_t$ in frame after each node
-\State on completion: if mode $\ne$ level 2, update the cross-frame prior with $\log(C_t/\bar C_{\text{mode}})$ \Comment{mode-aware}
+\State on completion: if mode $\ne$ level 2, update the cross-frame prior with $\log(C_t/\bar C_{\text{mode}})$, where $\bar C_{\text{mode}}$ is the calibration median latency of that mode \Comment{mode-aware}
 \State on completion: record late or not; $\theta\gets\theta-\gamma(e_t-\alpha)$
 \end{algorithmic}
 \end{algorithm}
@@ -396,9 +394,9 @@ We tested the method on two embedded boards running a live ROS~2 pipeline. We fi
 
 We used two boards. The Arduino UNO~Q has a Qualcomm QRB2210 with four 2.0\,GHz Cortex-A53 cores and runs Debian~13. We kept its clock at the maximum frequency. The Raspberry Pi~5 has four 2.8\,GHz Cortex-A76 cores and runs Linux~6.12 with the \texttt{performance} governor. We installed ROS~2 Jazzy without root access. As on a typical deployed board, we did not use real-time priorities, CPU isolation or bandwidth regulation. We set deadline $D$ from calibration latency: the heavy setting uses its 85th percentile, and the light setting is 1.6 times that value.
 
-We compared plaxity from Toba et al.~\cite{toba2026}, which we reimplemented from the paper's equations because its implementation was not available; KP and KPF; a moving average of past latency (EWMA); last-frame scaling; logistic regression with isotonic recalibration (LR); and gradient-boosted trees using the same features. In closed-loop tests, we compared no action; random degradation with the same budget as our method; the original monitor without the latch-up fix (\pol{kp}); the corrected state update without the burst guard (\pol{kpmn}); the fixed monitor (\pol{kpm}); the fixed monitor with rule \Wu{} (\pol{kpmwh}); and our method with rule \Wl{} (\pol{kpmd}). Unless noted otherwise, the window budget is $(m,K)=(4,20)$.
+We compared plaxity from Toba et al.~\cite{toba2026}, which we reimplemented from the paper's equations because its implementation was not available; KP and KPF; an exponentially weighted moving average of past latency (EWMA); last-frame scaling; logistic regression with isotonic recalibration (LR); and gradient-boosted trees using the same features (results for the last two are in the repository report). In closed-loop tests, we compared no action (\pol{none}); random degradation with the same budget as our method (\pol{random}); plaxity as the warning score (\pol{toba}); the original monitor without the latch-up fix (\pol{kp}); the corrected state update without the burst guard (\pol{kpmn}); the fixed monitor (\pol{kpm}); the fixed monitor with rule \Wu{} (\pol{kpmwh}); and our method with rule \Wl{} (\pol{kpmd}). Unless noted otherwise, the window budget is $(m,K)=(4,20)$.
 
-We pre-registered every experiment. Before collecting data, we froze the hypotheses, pass rules, seeds and analysis code for each round and recorded the code's md5 checksums. Pilot runs used separate seeds and are not included in any claim. We did not change rules after seeing the data, and a failed rule remains failed. We checked each data file against its md5 on the board. Table~\ref{tab:setup} lists the experiments.
+We pre-registered every experiment used for a claim in Table~\ref{tab:claims}; exploratory runs are labeled as such. Before collecting data, we froze the hypotheses, pass rules, seeds and analysis code for each round and recorded the code's md5 checksums. Pilot runs used separate seeds and are not included in any claim. We did not change rules after seeing the data, and a failed rule remains failed. We checked each data file against its md5 on the board. Rule labels such as P1--P11 and S12 refer to the frozen protocols, which are public with the data. Table~\ref{tab:setup} lists the experiments.
 
 \begin{table}[t]
 \caption{Experiments used in this paper (all on hardware)}
@@ -440,7 +438,7 @@ We classify frames as in~\cite{toba2026}; early detection means an alarm at a ch
 \label{fig:tradeoff}
 \end{figure}
 
-Figure~\ref{fig:release} confirms Theorem~\ref{thm:blind}. Across 57 runs on two platforms, with synthetic and LiDAR workloads in Python, C and ROS~2, plaxity's release AUROC was exactly 0.5. Scores based on history reached 0.64--0.97. The AUROC followed the Gaussian prediction in Proposition~\ref{prop:limit}, based on how much of the latency variation was explained by contention (Spearman correlation 0.56--0.74). This also explains the weaker cases: when contention explains little of the latency, no method has much to predict.
+Figure~\ref{fig:release} is consistent with Theorem~\ref{thm:blind}. Across 57 runs on two platforms, with synthetic and LiDAR workloads in Python, C and ROS~2, plaxity's release AUROC was exactly 0.5. Scores based on history reached 0.64--0.97. The AUROC followed the Gaussian prediction in Proposition~\ref{prop:limit}, based on how much of the latency variation was explained by contention (Spearman correlation 0.56--0.74). This also explains the weaker cases: when contention explains little of the latency, no method has much to predict.
 
 \begin{table}[t]
 \caption{Open-loop comparison (means). A: 57 runs; B: Raspberry Pi~5, six fresh runs (visual odometry / LiDAR)}
@@ -458,12 +456,12 @@ Misses warned by the start of N2 & 0.25 & 0.54 & 0.45 \\
 Lead time of true alarms (ms) & 11.6 & 24.4 & 20.2 \\
 \multicolumn{4}{@{}l}{\emph{B. KPF and LR on all features}}\\
 Actionable AUROC & 0.67 / 0.81 & 0.89 / 0.96 & 0.89 / 0.96 \\
-FPR needed for the long-run guarantee & 0.35 / 0.20 & 0.12 / 0.09 & -- \\
+FPR needed for the long-run guarantee & 0.35 / 0.20 & 0.12 / 0.09 & 0.11 / 0.09 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-At the thresholds recommended in~\cite{toba2026}, plaxity alarmed on 89\% of frames that met their deadlines. KP cut this rate by about half and performed better in 53 of 57 runs (Table~\ref{tab:open}). When we swept one threshold for all methods (Fig.~\ref{fig:tradeoff}), precision was nearly the same. By the start of N2, however, KP warned on 2.2 times as many misses and gave 2.1 times as much lead time. KP's actionable AUROC was higher than plaxity's in 52 of 54 earlier runs and all three pre-registered ROS~2 runs (by 0.14--0.27, with a block-bootstrap confidence interval above zero). Theorem~\ref{thm:aci} held in all 1{,}140 checked cases. By contrast, a threshold fixed using calibration data drifted to 2--4 times its target under unseen contention. In 106 of 114 cases, KP needed 1.5--3 times fewer false alarms than plaxity to meet the same long-run guarantee.
+At the thresholds recommended in~\cite{toba2026}, plaxity alarmed on 89\% of frames that met their deadlines. KP cut this rate to 51\% and performed better in 53 of 57 runs (Table~\ref{tab:open}). When we swept one threshold for all methods (Fig.~\ref{fig:tradeoff}), precision was nearly the same. By the start of N2, however, KP warned on 2.2 times as many misses and gave 2.1 times as much lead time. KP's actionable AUROC was higher than plaxity's in 52 of 54 earlier runs and all three pre-registered ROS~2 runs (by 0.14--0.27, with a block-bootstrap confidence interval above zero). Theorem~\ref{thm:aci} held in all 1{,}140 checked cases. By contrast, a threshold fixed using calibration data drifted to 2--4 times its target under unseen contention. In 106 of 114 cases, KP needed 1.5--3 times fewer false alarms than plaxity to meet the same long-run guarantee.
 
 These results do not show that our predictor is better. Logistic regression with the same features ranked frames as well as or slightly better than KPF (actionable AUROC 0.893 versus 0.888 on the UNO~Q). The pre-registered test that KPF would rank better failed on both boards (2/6 and 3/6). A moving average of past latency captured most of the improvement over plaxity. KPF's remaining advantages were better calibration under unseen contention (expected calibration error 0.072 versus 0.128 for LR) and lower cost. In the Pi~5 open-loop test, rule \Wu{} met $(4,20)$ exactly: the worst window was 4.0, compared with 18.5 without a monitor and 7.3 with only the burst guard. It added 0.012 to the FPR. The same rule also held with LR and plaxity scores (36/36).
 
@@ -505,9 +503,9 @@ Two pre-registered experiments tested all eight policies on new seeds at two dea
 
 \subsection{Replication on Seven New Seeds}\label{sec:eval-repl}
 
-We repeated the UNO~Q closed-loop test on seven new seeds (261--267) to see whether the earlier results depended on the original three seeds. The addendum (Addendum S) was frozen before collecting any new data. It used the same eleven rules, code and calibration procedure as the original experiment. We recorded md5 checksums for the rules, analysis script and board scripts when we froze the plan. A reboot during seed 264 erased an unflushed calibration file. We reran that seed's calibration from the start and kept the lost files. The only change to the phase script was to flush files to disk. Calibration set the heavy deadline to 27\,ms on six seeds and 26\,ms on one. Light deadlines were 42--44\,ms. Each of the 112 runs had 2{,}000 scheduled releases, of which about 1{,}700--1{,}800 remained after the same filtering.
+We repeated the UNO~Q closed-loop test on seven new seeds (261--267) to see whether the earlier results depended on the original three seeds. The addendum (Addendum S) was frozen before collecting any new data. It used the same 13 rules (P1--P11, with P1b and P7a/b), code and calibration procedure as the original experiment. We recorded md5 checksums for the rules, analysis script and board scripts when we froze the plan. A reboot during seed 264 erased an unflushed calibration file. We reran that seed's calibration from the start and recorded the loss in the run log. The only change to the phase script was to flush files to disk. Calibration set the heavy deadline to 27\,ms on six seeds and 26\,ms on one. Light deadlines were 42--44\,ms. Each of the 112 runs had 2{,}000 scheduled releases, of which about 1{,}700--1{,}800 remained after the same filtering.
 
-\emph{All guarantee tests passed.} Level-2 frames were on time in all 14 runs: none of the 1{,}754 frames was late. The exact form of Theorem~\ref{thm:all} held in all 14 runs, and so did the plain form. In every \pol{kpmd} run, the worst window contained exactly four late frames; at the heavy deadline, the worst windows for \pol{none}, \pol{toba} and \pol{random} contained 11--20. The long-run bound held in all 42 checks. The inline cost stayed below 200\,\textmu s at the 99th percentile in all 14 runs. Across all ten UNO~Q seeds, Theorem~\ref{thm:all} and Corollary~\ref{cor:A} held in all 20 runs. None of the 2{,}544 level-2 frames was late (95\% upper bound: 0.12\%).
+\emph{All guarantee tests passed.} Level-2 frames were on time in all 14 runs: none of the 1{,}754 frames was late. The exact form of Theorem~\ref{thm:all} held in all 14 runs, and so did the plain form. In every \pol{kpmd} run, the worst window contained exactly four late frames; at the heavy deadline, the worst windows for \pol{none}, \pol{toba} and \pol{random} contained 11--20. The long-run bound held in all 42 checks. The inline cost stayed below 200\,\textmu s at the 99th percentile in all 14 runs. Across all ten UNO~Q seeds, Theorem~\ref{thm:all} and Corollary~\ref{cor:A} held in all 20 runs. None of the 2{,}544 level-2 frames was late (one-sided 95\% Clopper--Pearson upper bound: 0.12\%).
 
 \emph{Five comparison rules failed and remain failed.} Under the ratio rule, the isolated update \pol{kpmn} avoided latch-up in only 3 of 7 seeds (P5 required 7 of 7). At the light deadline, \pol{kpm} missed fewer frames than no monitor in 4 of 7 seeds (P7a required 7 of 7) and no more than random degradation in 4 of 7 (P7b required 6 of 7). Across the ten seeds, its mean miss rate was 5.2\%, compared with 5.8\% without a monitor and 5.4\% with random degradation. So the monitor did not reliably reduce misses at light load. The spread in degraded fractions was 0.31 for \pol{kpm} and 0.58 for plaxity, not less than half as required by P8. The fallback policy \pol{kpmd} had no more late frames than \pol{kpmwh} in only 7 of 14 runs (P11 required 12 of 14). The policies tied on total late frames; the fallback adds a window bound on all late frames, not fewer late frames. At the heavy deadline, every policy with the guarantee layer had a mean miss rate of 4.2--4.8\% across the ten seeds, compared with 33.3\% without a monitor, 16.4\% with random degradation and 18.0\% with plaxity. These are descriptive averages, not a pre-registered rule. The replication supports the guarantees but does not support the comparative advantages at light load.
 
@@ -524,7 +522,7 @@ We tested assumption A on the Pi~5 by running every scheduled frame at level~2 w
 
 We pre-registered a follow-up test of whether running the background load under \texttt{SCHED\_IDLE}, without root privileges, would make level~2 meet the 6\,ms deadline. The board became unreachable during the confirmatory runs, and we could not retrieve the data. We do not report or use a result from that test.
 
-Table~\ref{tab:ledger} lists each guarantee, its premise and the evidence for that premise on each setup. On the UNO~Q, none of the 2{,}544 level-2 frames in ten closed-loop seeds was late; the 95\% upper bound on the per-frame late rate is 0.12\%. A pre-registered stress test (Addendum S, rule S12: no more than 0.5\% late at 27\,ms) ran every frame at level~2 under heavy contention, with 4{,}000 releases for each of three seeds. Using the same filter as the Pi~5 test (1--5 contention-change releases and 20 warm-up releases removed per seed), 4 of 11{,}929 frames were late at 27\,ms (0.034\%; 95\% upper bound: 0.077\%; the rule passed). At most three were late in any 20-frame window. Two were late at 43\,ms. Median latency was 7.6--8.0\,ms, and the worst was 80\,ms. These results support A on the UNO~Q, but do not prove it: the fallback was rarely late. A system designer should use Corollary~\ref{cor:r} with a small $r$ rather than rely on Corollary~\ref{cor:A}. At 10\,ms on the Pi~5, the late rate was low but not zero, so only Theorem~\ref{thm:all} and Corollary~\ref{cor:r} apply. At 6\,ms, assumption A was false. The $r$ values in Table~\ref{tab:ledger} come from these same runs and describe only those runs; a deployed design would need to set $r$ using separate qualification tests. Late level-2 frames can cluster (up to five in one window at a 5.9\% rate), so designers must measure $r$ per window rather than infer it from the average rate using an independence assumption. The guarantees on \emph{unwarned} misses do not depend on A. Theorem~\ref{thm:aci} held in all 36 policy runs across these two tests, and every \pol{kpmwh} and \pol{kpmd} run on both boards had a worst unwarned-miss window of exactly four.
+Table~\ref{tab:ledger} lists each guarantee, its premise and the evidence for that premise on each setup. On the UNO~Q, none of the 2{,}544 level-2 frames in ten closed-loop seeds was late; the 95\% upper bound on the per-frame late rate is 0.12\%. A pre-registered stress test (Addendum S, rule S12: no more than 0.5\% late at 27\,ms) ran every frame at level~2 under heavy contention, with 4{,}000 releases for each of three seeds. Using the same filter as the Pi~5 test (1--5 contention-change releases and 20 warm-up releases removed per seed), 4 of 11{,}929 frames were late at 27\,ms (0.034\%; 95\% upper bound: 0.077\%; the rule passed). At most three were late in any 20-frame window. Two were late at 43\,ms. Median latency was 7.6--8.0\,ms, and the worst was 80\,ms. These results support A on the UNO~Q, but do not prove it: the fallback was rarely late. A system designer should use Corollary~\ref{cor:r} with a small $r$ rather than rely on Corollary~\ref{cor:A}. At 10\,ms on the Pi~5, the late rate was low but not zero, so only Theorem~\ref{thm:all} and Corollary~\ref{cor:r} apply. At 6\,ms, assumption A was false. The $r$ values in Table~\ref{tab:ledger} come from these same runs and describe only those runs; a deployed design would need to set $r$ using separate qualification tests. Late level-2 frames can cluster (up to five in one window at a 5.9\% rate), so designers must measure $r$ per window rather than infer it from the average rate using an independence assumption. The guarantees on \emph{unwarned} misses do not depend on A. Theorem~\ref{thm:aci} held in all 36 policy runs of the closed-loop tests on both boards (Section~\ref{sec:eval-all}), and every \pol{kpmwh} and \pol{kpmd} run on both boards had a worst unwarned-miss window of exactly four.
 
 \begin{table}[t]
 \caption{Which window guarantee on late frames holds where (rule \Wl, $(m,K)=(4,20)$; UNO~Q: ten seeds at two deadlines, Pi~5: three seeds per deadline). ``Held'' and
@@ -533,18 +531,21 @@ Table~\ref{tab:ledger} lists each guarantee, its premise and the evidence for th
 \footnotesize
 \begin{tabular}{@{}p{0.27\textwidth}p{0.2\textwidth}ccc@{}}
 \toprule
-Guarantee & Premise & \makecell{UNO~Q\\27, 43\,ms} & \makecell{Pi~5\\10\,ms} & \makecell{Pi~5\\6\,ms} \\
+Guarantee & Premise & \makecell{UNO~Q\\26--27, 42--44\,ms} & \makecell{Pi~5\\10\,ms} & \makecell{Pi~5\\6\,ms} \\
 \midrule
 Theorem~\ref{thm:all}: late frames not at level 2 $\le m$ & none & held 20/20 & held 3/3 & held 3/3 \\
-Corollary~\ref{cor:r}: late frames $\le m+r$ & at most $r$ late level-2 frames per window & $r=0$ & $r=1$ & $r=5$ \\
-Corollary~\ref{cor:A}: late frames $\le m$ & A: level 2 never late & held 20/20 & \textbf{failed} 2/3 & \textbf{failed} 3/3 \\
+Corollary~\ref{cor:r}: late frames $\le m+r$ & at most $r$ late level-2 frames per window & $r=0$$^\ast$ & $r=1$ & $r=5$ \\
+Corollary~\ref{cor:A}: late frames $\le m$ & A: level 2 never late & held 20/20 & \textbf{held 1/3} & \textbf{held 0/3} \\
 \midrule
 \multicolumn{2}{@{}l}{Late level-2 frames, closed loop} & 0 of 2{,}544 & 2 of 243 & 77 of 1{,}312 \\
-\multicolumn{2}{@{}l}{Level-2 late rate, 95\% upper bound} & 0.12\% & 2.6\% & 7.1\% \\
+\multicolumn{2}{@{}l}{Level-2 late rate, one-sided 95\% upper bound} & 0.12\% & 2.6\% & 7.1\% \\
 \multicolumn{2}{@{}l}{Level-2 late, constant stress} & 0.034\% (27\,ms) & 0.15\% & 2.3--10.2\% \\
 \multicolumn{2}{@{}l}{Status of assumption A} & supported (rare late) & false (rare) & false \\
 \bottomrule
 \end{tabular}
+
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize $^\ast$ Closed loop only; under constant stress up to three level-2 frames were late in one window, so a design should use $r\ge3$ on the UNO~Q.}
 \end{table}
 
 \subsection{Verification of the Theorems and the Implementation}\label{sec:eval-verify}
@@ -553,15 +554,15 @@ The proofs in Section~\ref{sec:method} are short. We also need to check that the
 
 \paragraph{Exhaustive state-space search} The first checker explores every reachable abstract state for rules \Wu{} and \Wl{}. It covers 38{,}900 states for $K\le7$, $m<K$ and lags up to 2, plus selected cases up to $K=10$. It also catches both negative controls: a counter that ignores running frames, and a level~2 fallback that can be late.
 
-\paragraph{Independent exhaustive enumeration} We wrote a second checker from scratch in C, without sharing code with the first. It enumerates all predictor decisions, outcomes and completion delays up to horizon $T$, simulates the rules and checks every window. It covers $K\le5$, $m<K$, $L\le3$, and $T$ from 8 to 14. Across about 5.4 billion sequences, it found no violation of Theorems~\ref{thm:wu} and~\ref{thm:all} or Proposition~\ref{prop:min}. It also confirmed that a counter which counts only known outcomes can allow exactly $\min(m+L-1,K)$ unwarned misses per window (Proposition~\ref{prop:need}(3)); the lag effect is therefore tight. The checker caught an off-by-one version of rule \Wu{} used as a negative control. Using integer arithmetic, it also checked every alarm and outcome sequence permitted by the threshold for $T\le14$, $L\le2$ and three initial thresholds. It found no violation of Theorem~\ref{thm:aci}. A third enumeration checked Theorem~\ref{thm:cost} for all $K\le6$, $m<K$ and $L\le3$, across about 15 billion sequences. It found no violation and, for $L=1$, confirmed that the maximum $mF/U$ is exactly $K-m$.
+\paragraph{Independent exhaustive enumeration} We wrote a second checker from scratch in C, without sharing code with the first. It enumerates all predictor decisions, outcomes and completion delays up to horizon $T$, simulates the rules and checks every window. It covers $K\le5$, $m<K$ and $L\le3$, with horizons $T=12$, 9 and 8 for $L=1$, 2 and 3 (8 for $K=5$, $L\ge2$) for rule \Wu{} and two more frames for rule \Wl. Across about 5.4 billion rule-\Wu{} sequences, it found no violation of Theorems~\ref{thm:wu} and~\ref{thm:all} or Proposition~\ref{prop:min}. It also confirmed that a counter which counts only known outcomes can allow exactly $\min(m+L-1,K)$ unwarned misses per window (Proposition~\ref{prop:need}(3)); the lag effect is therefore tight. The checker caught an off-by-one version of rule \Wu{} used as a negative control. Using integer arithmetic, it also checked every alarm and outcome sequence permitted by the threshold for $\alpha=1/4$, $\gamma=1$, $\theta_1\in\{0,\tfrac12,1\}$, $T\in\{6,10,14\}$ and $L\le2$. It found no violation of Theorem~\ref{thm:aci}. A third enumeration checked Theorem~\ref{thm:cost} for all $K\le6$, $m<K$ and $L\le3$ (horizons 13, 10 and 8 for $L=1$, 2 and 3; 8 for $K=6$, $L>1$), across about 18 billion sequences. It found no violation and, for $L=1$, a largest $mF/U$ of exactly $K-m$.
 
-\paragraph{Implementation conformance} We replayed the closed-loop logs from Section~\ref{sec:eval-all}. For every release in every \pol{kpmd} and \pol{kpmwh} run on both boards, we recalculated the counter from the logged completion times using the rule's definition. We then compared the resulting decision with the deployed C++ implementation. All 48{,}000 decisions matched, including UNO~Q frames that took up to 289\,ms and stayed active across several releases. The logs also satisfy Theorem~\ref{thm:cost} in all 12 \pol{kpmwh} runs. Rule \Wu{} forced 2.3--12.5\% of frames. The worst-case bound, $(K-1)U/m$, was 2.6--7.7 times higher because real misses did not occur in the worst-case adversarial pattern.
+\paragraph{Implementation conformance} We replayed the closed-loop logs from Section~\ref{sec:eval-all}. For every release in every \pol{kpmd} and \pol{kpmwh} run on both boards, we recalculated the counter from the logged completion times using the rule's definition. We then compared the resulting decision with the deployed C++ implementation. All 48{,}000 decisions matched, including UNO~Q frames that took up to 289\,ms and stayed active across several releases. The logs also satisfy Theorem~\ref{thm:cost} in all 12 \pol{kpmwh} runs. Rule \Wu{} forced 2.3--12.5\% of frames. The $U$-term of the bound alone, $(K-1)U/m$, was 2.6--7.7 times higher because real misses did not occur in the worst-case adversarial pattern.
 
 These checks are not formal proofs, and the exhaustive tests cover only small parameter values. They help catch mistakes in the arguments and code; the formal proofs remain the basis for our claims.
 
 \subsection{Calculation Time and Downstream Value}\label{sec:eval-cost}
 
-The inline monitor with rule \Wl{} takes 14--27\,$\mu$s per frame at the 99th percentile on the Pi~5 and 54--84\,$\mu$s on the UNO~Q, less than 0.1\% of either board's period. On the UNO~Q, plaxity takes 3.6\,$\mu$s at the median. We also simulated an unstable plant controlled by LQR, using state estimates from recorded Pi~5 traces. With KPF and the guarantees, its control cost was 5--10 times lower than with no monitor. It had no crashes and lower cost than with plaxity's score; all five pre-registered rules passed. For this simulated plant, the certificate in Section~\ref{sec:all} gives a worst 20-frame block gain of 0.001--0.14 across eight plant settings and six budgets. Without a bound, holds make the state grow by 1.2--2.7 times per frame. The plant was simulated, but we measured the window bound required by the certificate on hardware.
+The inline monitor with rule \Wl{} takes 14--27\,$\mu$s per frame at the 99th percentile on the Pi~5 and 49--104\,$\mu$s on the UNO~Q (ten seeds), less than 0.1\% of either board's period. On the UNO~Q, plaxity takes 3.6\,$\mu$s at the median. We also simulated an unstable plant controlled by a linear-quadratic regulator (LQR), using state estimates from recorded Pi~5 traces. With KPF and the guarantees, its control cost was 5--10 times lower than with no monitor. It had no crashes and lower cost than with plaxity's score; all five pre-registered rules passed. For this simulated plant, the certificate in Section~\ref{sec:all} gives a worst 20-frame block gain of 0.001--0.14 across eight plant settings and six budgets. Without a bound, holds make the state grow by 1.2--2.7 times per frame. The plant was simulated, but we measured the window bound required by the certificate on hardware.
 
 \subsection{Discussion and Limitations}\label{sec:eval-disc}
 
@@ -593,11 +594,11 @@ $(m,K)$ on unwarned misses, minimal (Theorem~\ref{thm:wu}, Prop.~\ref{prop:min})
 All late frames, exact form (Theorem~\ref{thm:all}) & bookkeeping (verified) & proven; held 26/26 \\
 All late frames, plain form (Corollary~\ref{cor:A}) & fallback never late & held 20/20 on UNO~Q; \textbf{failed} on Pi~5 (held in 0/3 runs at 6\,ms and 1/3 at 10\,ms) \\
 Fallback rarely late on the UNO~Q under stress & -- & 0.034\% late (S12 passed) \\
-Replication on 7 new seeds, guarantee rules & -- & passed (P1--P3, P9, P10) \\
+Replication on 7 new seeds, guarantee rules & -- & passed (P1, P1b, P2--P4, P6, P9, P10) \\
 Replication, comparative rules & -- & \textbf{failed} (P5, P7a, P7b, P8, P11) \\
 Fallback on time at 6\,ms on the Pi~5 & -- & \textbf{false} (pre-registered prediction) \\
-Latch-up is fixed by the mode-aware update & -- & quiet-period degradation 30\% $\to$ 0.1\% \\
-Fewer degraded frames than plaxity & -- & \textbf{failed} (1/3, twice) \\
+Latch-up is fixed by the mode-aware update & -- & quiet-period degradation 30\% $\to$ 0.1\% (Pi~5); no-latch ratio test \textbf{failed} (2/3 seeds, P5 3/7) \\
+Fewer degraded frames than plaxity & -- & \textbf{failed} (1/3 seeds) \\
 Stability in the loop & window bound + plant & simulated plant only \\
 \bottomrule
 \end{tabular}
@@ -612,20 +613,17 @@ Yano and Azumi~\cite{yano2023access} introduced early detection for DAG deadline
 
 Probabilistic timing analysis combines execution-time distributions to bound response times~\cite{bernat2002pwcet,davis2019survey}. Markov and hidden-Markov execution-time models~\cite{frias2017,friebe2023}, along with correlation-tolerant analyses~\cite{markovic2023cta,markovic2024caa}, estimate deadline-miss probabilities offline when execution times are dependent. These methods answer a design-time question. Our method makes online decisions and uses contention as a source of information. ROS~2 response-time analysis is available for reservation-based scheduling~\cite{casini2019ros2}, which we did not use. Memory-bandwidth controls~\cite{yun2013memguard} can reduce the contention our predictor uses and may also help the fallback meet its deadline.
 
-Bernat, Burns and Llamos\'i~\cite{bernat2001weakly} formalized weakly-hard constraints. Section~\ref{sec:position} compares bounded-miss scheduling~\cite{bernat2001bms,hamdaoui1995} and weakly-hard monitoring~\cite{peeck2021,wu2020rv} with our method. In control, deadline-miss-aware methods~\cite{pazzaglia2019dmac} and stability analyses for weakly-hard miss patterns~\cite{maggio2020,vreman2021} design or check controllers for specified patterns. Our method produces such a pattern on hardware and measures the assumption it requires. The fallback follows the Simplex architecture~\cite{sha2001simplex}.
+Bernat, Burns and Llamos\'i~\cite{bernat2001weakly} formalized weakly-hard constraints. Section~\ref{sec:position} compares bounded-miss scheduling~\cite{bernat2001bms,hamdaoui1995} and weakly-hard monitoring~\cite{peeck2021,wu2020rv} with our method. In control, deadline-miss-aware methods~\cite{pazzaglia2019dmac} and stability analyses for weakly-hard miss patterns~\cite{maggio2020,vreman2021} design or check controllers for specified patterns. Our method enforces such a pattern online and measures on hardware the fallback assumption it requires. The fallback follows the Simplex architecture~\cite{sha2001simplex}.
 
 Our long-run bound is the one-sided form of adaptive conformal inference~\cite{gibbs2021}. Prior work has studied how validity changes when a model's output affects its future inputs~\cite{fannjiang2022}. Intervention latch-up is a concrete example of this feedback problem in a timing monitor.
 
 % =====================================================================================================================================
 \section{Conclusion}\label{sec:concl}
 
-We presented a deadline-miss early-warning method for DAG tasks that keeps its guarantees when the system acts on warnings. Per-frame plaxity cannot rank frames at release, but a state carried across frames can use contention information to do so. Above either score, a guarantee layer limits the long-run rate of unwarned misses and, with lag-aware counting, the number of unwarned misses in every window while forcing as few warnings as possible. With a lighter fallback, it also gives an exact bound on all late frames and shows how that bound changes when the fallback is late. We identified and fixed intervention latch-up. Pre-registered tests on two embedded boards, an exhaustive theorem check and a replay of the deployed implementation confirmed the theorems. The plain bound held only where the fallback met its deadline: it held on the UNO~Q, including a replication on seven new seeds, but failed on the Pi~5 at 6\,ms. In that setting, the exact form is the guarantee to use. The replication did not confirm all comparison claims: at light load, the monitor did not reliably reduce misses, and the fallback did not reduce the total number of late frames.
+We presented a deadline-miss early-warning method for DAG tasks that keeps its guarantees when the system acts on warnings. Per-frame plaxity cannot rank frames at release, but a state carried across frames can use contention information to do so. Above either score, a guarantee layer limits the long-run rate of unwarned misses and, with lag-aware counting, the number of unwarned misses in every window, and every warning it forces is necessary. With a lighter fallback, it also gives an exact bound on all late frames and shows how that bound changes when the fallback is late. We identified and fixed intervention latch-up. In pre-registered tests on two embedded boards no guarantee was violated, an exhaustive check for small parameters found no counterexample, and a replay of the deployed implementation matched the rules. The plain bound held only where the fallback met its deadline: it held on the UNO~Q, including a replication on seven new seeds, but failed on the Pi~5 at 6\,ms (all three runs) and 10\,ms (two of three runs). In those settings, the exact form is the guarantee to use. The replication did not confirm all comparison claims: at light load, the monitor did not reliably reduce misses, and the fallback did not reduce the total number of late frames.
 
 Future work should establish, rather than only measure, that the fallback meets its deadline. We plan to test it with a reservation~\cite{casini2019ros2} or memory-bandwidth control~\cite{yun2013memguard} on a platform that supports those mechanisms, and to set the budget $r$ in Corollary~\ref{cor:r} using qualification tests. We also plan to test multi-rate DAGs with timer-driven and event-driven nodes~\cite{yano2023access,toba2026}, and to move from a simulated plant to a physical control loop.
 
-\begin{acks}
-Acknowledgments are omitted from this version.
-\end{acks}
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}

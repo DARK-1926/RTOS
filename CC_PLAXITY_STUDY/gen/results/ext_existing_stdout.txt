@@ -35,34 +35,34 @@ G4x G4x_lidar_mem_schedutil_s42.csv standard AUC cc/ar1/ewma/naive 0.825/0.793/0
 G4x G4x_lidar_mem_schedutil_s42.csv scene_disjoint AUC cc/ar1/ewma/naive 0.818/0.792/0.802/0.789 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.058/0.058/0.040/0.044/0.272/0.049
 G8a G8a_c_lidar_perf_s51.csv standard AUC cc/ar1/ewma/naive 0.732/0.957/0.959/0.949 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.591/0.103/0.059/0.078/0.059/0.020
 G8a G8a_c_lidar_perf_s51.csv scene_disjoint AUC cc/ar1/ewma/naive 0.684/0.945/0.955/0.943 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.559/0.079/0.047/0.074/0.058/0.021
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
 G8a G8a_c_lidar_perf_s52.csv standard AUC cc/ar1/ewma/naive 0.860/0.940/0.944/0.937 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.376/0.096/0.095/0.158/0.092/0.067
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
 G8a G8a_c_lidar_perf_s52.csv scene_disjoint AUC cc/ar1/ewma/naive 0.815/0.939/0.943/0.933 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.348/0.094/0.098/0.146/0.094/0.080
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
 G8a G8a_c_lidar_perf_s53.csv standard AUC cc/ar1/ewma/naive 0.835/0.897/0.905/0.890 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.360/0.108/0.072/0.210/0.100/0.120
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
 G8a G8a_c_lidar_perf_s53.csv scene_disjoint AUC cc/ar1/ewma/naive 0.834/0.898/0.901/0.892 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.328/0.120/0.073/0.197/0.101/0.116
 G8a G8a_c_lidar_perf_s54.csv standard AUC cc/ar1/ewma/naive 0.825/0.956/0.958/0.953 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.535/0.119/0.054/0.155/0.075/0.083
 G8a G8a_c_lidar_perf_s54.csv scene_disjoint AUC cc/ar1/ewma/naive 0.863/0.954/0.955/0.952 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.416/0.115/0.058/0.151/0.073/0.082
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
 G8a G8a_c_lidar_perf_s55.csv standard AUC cc/ar1/ewma/naive 0.900/0.940/0.910/0.939 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.416/0.117/0.417/0.313/0.085/0.246
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
 G8a G8a_c_lidar_perf_s55.csv scene_disjoint AUC cc/ar1/ewma/naive 0.889/0.938/0.916/0.939 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.396/0.116/0.440/0.313/0.080/0.239
 G8b G8b_pc_c_lidar_s61.csv standard AUC cc/ar1/ewma/naive 0.787/0.768/0.786/0.768 K3ECE cc/ccsc/lr/lriso/naive/ar1 0.066/0.066/0.142/0.169/0.105/0.121

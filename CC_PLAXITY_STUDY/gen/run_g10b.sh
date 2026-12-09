@@ -1,6 +1,6 @@
 #!/bin/bash
 # Addendum D, G10b: laptop, lidar_cl scene-disjoint, hog_mult 4, seeds 91-93
-cd /d/RTKK/CC_PLAXITY_STUDY/gen; O=data/G10b
+cd "$(dirname "$0")"; O=data/G10b
 powercfg /getactivescheme > $O/power_state.txt 2>&1
 for s in 91 92 93; do
   echo "cal $s start $(date)" >> $O/run_log.txt

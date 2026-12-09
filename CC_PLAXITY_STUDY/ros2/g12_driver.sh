@@ -4,8 +4,8 @@
 # A calibration that already completed (phase_cal_S.done on the board) is not repeated.
 # The driver stops if a pull or an export fails, so a validation never runs without its parameters.
 export MSYS_NO_PATHCONV=1
-ADB="/c/Users/mohit/AppData/Local/Arduino15/packages/arduino/tools/adb/32.0.0/adb.exe"
-G=/d/RTKK/CC_PLAXITY_STUDY/gen; GW=D:/RTKK/CC_PLAXITY_STUDY/gen; mkdir -p $G/data/G12
+ADB="${ADB:-adb}"
+G=$(cd "$(dirname "$0")/../gen" && pwd); GW=$(cygpath -m "$G" 2>/dev/null || echo "$G"); mkdir -p $G/data/G12
 LOCK=$G/data/G12/.driver.lock
 mkdir "$LOCK" 2>/dev/null || { echo "ANOTHER DRIVER IS RUNNING (lock $LOCK); exiting"; exit 1; }
 trap 'rmdir "$LOCK"' EXIT

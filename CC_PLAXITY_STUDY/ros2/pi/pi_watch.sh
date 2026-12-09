@@ -2,7 +2,7 @@
 # Laptop-side watchdog for the Pi 5 chain (as h_watch.sh v2): every 60 s, timeout on every ssh call.
 # Usage: bash pi_watch.sh <done_flag_name> "<kind:seed ...>"
 PART=$1; JOBS=$2
-S="ssh -i $HOME/.ssh/id_ed25519_pi -o BatchMode=yes -o ConnectTimeout=10 prollysamz@10.0.9.145"
+S="ssh -i ${PI_KEY:?set PI_KEY=path/to/ssh_key} -o BatchMode=yes -o ConnectTimeout=10 ${PI_HOST:?set PI_HOST=user@host}"
 while true; do
   st=$(timeout 30 $S "[ -f ~/ccpi/h/$PART.done ] && echo DONE || { pgrep -f '[p]i_chain[.]sh' >/dev/null && echo RUN || echo IDLE; }" 2>/dev/null)
   case "$st" in

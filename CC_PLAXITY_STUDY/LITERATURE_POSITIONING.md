@@ -2,7 +2,7 @@
 
 Every entry below was checked against a primary record: publisher page, DBLP, DROPS, author or university page, or the full text.
 Venue and title details come from those records. Claims about a paper's content are limited to what its abstract, record or
-text states. **Correction to the earlier `FINAL_SUBMISSION_BUNDLE/LITERATURE_AUDIT.md`:** its item 7, a "Günzel, von der Brüggen,
+text states. **Correction to an earlier internal literature audit (not included):** its item 7, a "Günzel, von der Brüggen,
 Chen, *Pitfalls in Bounding Deadline Miss Probabilities*" paper, could not be found. The real paper with "pitfalls" in its title is
 Chen, Ueter, von der Brüggen, Chen (DATE 2019), listed below. Items in that older audit that are not repeated here (e.g. 12, 13, 22)
 were not re-verified and must not be cited without checking.

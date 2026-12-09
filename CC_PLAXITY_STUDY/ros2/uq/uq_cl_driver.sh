@@ -3,8 +3,8 @@
 # Usage: bash uq_cl_driver.sh <data_subdir> "<seeds>" <ncal> <nrand> <nval> <q_light>
 SUB=$1; SEEDS=$2; NC=$3; NR=$4; NV=$5; QL=$6
 export MSYS_NO_PATHCONV=1
-A="C:/Users/mohit/AppData/Local/Arduino15/packages/arduino/tools/adb/32.0.0/adb.exe"
-G=/d/RTKK/CC_PLAXITY_STUDY/gen; D=$G/data/$SUB; mkdir -p $D; DW=$(cygpath -m $D)
+A="${ADB:-adb}"
+G=$(cd "$(dirname "$0")/../../gen" && pwd); D=$G/data/$SUB; mkdir -p $D; DW=$(cygpath -m $D)
 sh_() { timeout 40 "$A" shell "$1"; }
 running() { sh_ "ps aux | grep -c '[u]q_cl_phase'" 2>/dev/null | tr -d '\r'; }
 launch() { sh_ "cd /home/arduino/ros/uq && setsid nohup ./uq_cl_phase.sh $2 $1 $3 > /dev/null 2>&1 < /dev/null &"; }

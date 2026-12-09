@@ -2,7 +2,7 @@
 # Laptop-side watchdog (v2). Every 60 s, with a timeout on every adb call (v1 hung on adb while the board was offline):
 # if h/<part>.done exists -> exit; else if h_chain.sh is not running on the board -> (re)launch it (it is idempotent).
 export MSYS_NO_PATHCONV=1
-ADB="/c/Users/mohit/AppData/Local/Arduino15/packages/arduino/tools/adb/32.0.0/adb.exe"
+ADB="${ADB:-adb}"
 PART=${1:-part1}; JOBS=${2:-}
 while true; do
   timeout 30 "$ADB" wait-for-device >/dev/null 2>&1

@@ -1,7 +1,7 @@
 """Alarm results with the EQUATION-LEVEL Toba-2026 baseline (TECS 2026 Eqs. 8-18).
 Run from CC_PLAXITY_STUDY/gen:  python toba_eq_alarms.py  -> results/toba_eq_alarms.csv
 
-Toba-eq: D:/RTKK/FINAL_SUBMISSION_BUNDLE/detectors/toba_baseline.py (copied to gen/toba_baseline.py), i.e.
+Toba-eq: gen/toba_baseline.py, i.e.
   exit-node init (Eq. 9), convolutional subtraction (Eq. 10), independent fork MIN rule (Eqs. 11-12),
   plaxity-CDF (Eq. 8), 0.1 ms bins, checks at the start of every node. Our DAG maps onto its 6-node chain as
   N1 -> N2 -> {N3 || N4} -> N5 -> N6, with N6 = measured overhead (e2e minus the structural sum).

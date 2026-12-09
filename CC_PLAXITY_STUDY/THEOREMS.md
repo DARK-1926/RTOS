@@ -5,6 +5,11 @@ Every theorem is also checked by code. `gen/q_theorems.py` explores every reacha
 controls. `gen/wh_theory.py` uses random and adversarial sequences, and `gen/cert_explore.py` enumerates every block pattern.
 Code checks are not proofs. The proofs below are the claim, and the code only guards against slips.*
 
+> **Note.** These are the working notes from 18 Nov 2026. The manuscript (`PAPER/source/main.tex`, Sections 3–4) is the
+> authoritative version: it adds the release-time blindness theorem, the information-limit and necessity propositions, and
+> the price-of-the-window-rule theorem and its corollary, and uses $\theta_1$ for the
+> initial threshold. Numbering here and in the headers of `gen/proofcheck*.c` follows these notes, not the paper.
+
 ---
 
 ## Setting

@@ -3,7 +3,7 @@
 
 Python standard library only. Run ON the Arduino UNO Q (Debian, 4 x A53):
     python3 unoq_cc_confirm.py --out unoq_cc_traces.csv --seed 1
-Repeat with --seed 1..5 (five independent runs). Copy the CSVs back to D:\\RTKK\\CC_PLAXITY_STUDY\\board\\
+Repeat with --seed 1..5 (five independent runs). Copy the CSVs back to the board_arm*/ folder
 and analyze with:  python cc_plaxity.py --unoq board/   (loader 'unoq').
 
 Pipeline (same shape as the LiDAR DAG): N1 -> N2 -> (N3 || N4 on two worker processes) -> N5.

@@ -34,16 +34,16 @@ G3 G3_pc_synth_mem_s33.csv
 G4x G4x_lidar_mem_schedutil_s41.csv
 G4x G4x_lidar_mem_schedutil_s42.csv
 G8a G8a_c_lidar_perf_s51.csv
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
 G8a G8a_c_lidar_perf_s52.csv
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
 G8a G8a_c_lidar_perf_s53.csv
 G8a G8a_c_lidar_perf_s54.csv
-D:\RTKK\CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
+<repo>/CC_PLAXITY_STUDY\cc_plaxity.py:152: RuntimeWarning: invalid value encountered in divide
   post /= post.sum(1, keepdims=True)
 G8a G8a_c_lidar_perf_s55.csv
 G8b G8b_pc_c_lidar_s61.csv

@@ -1,6 +1,6 @@
 # Contention-Coupled Plaxity: what Toba-2026 early detection is missing
 
-Date: 6 Nov 2026. Data: existing traces in `D:\RTKK` (real-LiDAR replay, contention sweep C0–C5, DVFS/clock sessions)
+Date: 6 Nov 2026. Data: input traces in `input_traces/` (real-LiDAR replay, contention sweep C0–C5, DVFS/clock sessions)
 **plus a new confirmatory run on the Arduino UNO Q: 2 arms × 5 seeds × 5,000 frames (50,000 frames, ~84 min of board time).**
 Board results are in the section "UNO Q confirmation" below, plus a **pre-registered generalization study** (13 more runs:
 real nuScenes LiDAR, CPU contention, a second x86 platform, gradient-boosting and naive-scaling baselines), in the section "Generalization study".
@@ -440,7 +440,6 @@ Toba baseline: the equation-level implementation (`gen/toba_baseline.py`) is now
 One deviation from the paper's text: with Eq. 14 (mean-time workload) in ms, Eq. 18 can exceed th_max on short pipelines, so
 thresholds are clamped to [th_min, th_max]. The job-count variant (Eq. 13), which is unit-free, is primary.
 
-Target venues: RTAS or EMSOFT (empirical/systems track), or ACM TECS; an RTSS/RTAS Work-in-Progress paper as a fast first outlet.
 The honest framing ("simple state beats sophisticated per-frame probability; here is why, and where each breaks") is a stronger
 review position than a method paper that a reviewer can beat with EWMA.
 

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Addendum S driver (laptop side): stress on seeds 261-263, then the Addendum P chain on seeds 261-267 into data/S.
 export MSYS_NO_PATHCONV=1
-A="C:/Users/mohit/AppData/Local/Arduino15/packages/arduino/tools/adb/32.0.0/adb.exe"
-G=/d/RTKK/CC_PLAXITY_STUDY/gen; D=$G/data/S; mkdir -p $D; DW=$(cygpath -m $D)
+A="${ADB:-adb}"
+G=$(cd "$(dirname "$0")/../../gen" && pwd); D=$G/data/S; mkdir -p $D; DW=$(cygpath -m $D)
 sh_() { timeout 40 "$A" shell "$1"; }
 for X in 261 262 263; do
   sh_ "mkdir -p /home/arduino/ros/p/s$X"
@@ -14,4 +14,4 @@ for X in 261 262 263; do
   r=$(sh_ "md5sum /home/arduino/ros/p/s$X/$f" | cut -c1-32); l=$(md5sum $D/$f | cut -c1-32)
   echo "$f $r $l $([ "$r" = "$l" ] && echo OK || echo MISMATCH)" >> $D/md5_data.txt; echo "stress $X done $(date)"
 done
-cd /d/RTKK/CC_PLAXITY_STUDY/ros2/uq && bash uq_cl_driver.sh S "261 262 263 264 265 266 267" 3000 1500 2000 m1.6
+cd "$(dirname "$0")" && bash uq_cl_driver.sh S "261 262 263 264 265 266 267" 3000 1500 2000 m1.6
